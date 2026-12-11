@@ -1,0 +1,12 @@
+---
+description: Development environment and workflow premises
+alwaysApply: true
+---
+
+# Development Environment
+
+- **OS**: Windows only. Do not assume or plan for Mac.
+- **Implementation**: Done in this Windows Grok Build session.
+- **Verification / run**: Prefer `dotnet run` / `dotnet build` in PowerShell or Terminal. Visual Studio is optional (not installed yet). For WPF later, recommend installing Visual Studio Community.
+- Prefer `net8.0-windows` / WPF when GUI is needed; no need to keep console-only paths "for Mac".
+- Keep first steps tiny: user is new to C#, XAML, and WPF. Prefer smallest possible samples over portfolio-scale architecture.
