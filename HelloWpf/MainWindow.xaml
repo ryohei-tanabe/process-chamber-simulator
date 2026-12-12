@@ -4,18 +4,22 @@
         Title="Hello WPF"
         Height="480" Width="640"
         WindowStartupLocation="CenterScreen">
-    <!-- StackPanel = 中の部品を上から順に並べる -->
-    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-        <!-- x:Name があると、C# 側から MessageText で触れる -->
-        <TextBlock x:Name="MessageText"
-                   Text="Hello, World!"
-                   FontSize="28"
-                   HorizontalAlignment="Center"
-                   Margin="0,0,0,16"/>
-        <!-- Click に書いたメソッド名が、押したときに呼ばれる -->
-        <Button Content="押すと変わる"
-                Width="160"
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="280">
+        <!-- 入力欄（コンソールの ReadLine に相当） -->
+        <TextBox x:Name="NameInput"
+                 FontSize="16"
+                 Margin="0,0,0,12"
+                 Padding="8,6"/>
+
+        <Button Content="あいさつする"
                 Height="36"
-                Click="ChangeMessage_Click"/>
+                Margin="0,0,0,16"
+                Click="Greet_Click"/>
+
+        <TextBlock x:Name="MessageText"
+                   Text="名前を入れてボタンを押してね"
+                   FontSize="22"
+                   HorizontalAlignment="Center"
+                   TextWrapping="Wrap"/>
     </StackPanel>
 </Window>
