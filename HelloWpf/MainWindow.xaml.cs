@@ -1,38 +1,42 @@
 ﻿using System.Windows;
+using System.Windows.Threading;
 
 namespace HelloWpf;
 
 public partial class MainWindow : Window
 {
+    // 一定間隔で Tick イベントを起こすタイマー（WPF 用）
+    private readonly DispatcherTimer _timer = new();
+
+    // 画面に出す疑似センサ値
+    private double _value;
+
     public MainWindow()
     {
         InitializeComponent();
+
+        // 0.2秒ごとに OnTimerTick を呼ぶ設定
+        _timer.Interval = TimeSpan.FromMilliseconds(200);
+        _timer.Tick += OnTimerTick;
     }
 
-    private void Greet_Click(object sender, RoutedEventArgs e)
+    private void Start_Click(object sender, RoutedEventArgs e)
     {
-        string name = NameInput.Text;
-
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            MessageText.Text = "名前を入力してください";
-            return;
-        }
-
-        string greeting = $"Hello, {name}!";
-        MessageText.Text = greeting;
-
-        // リストの末尾に1行追加する（画面下の履歴に残る）
-        HistoryList.Items.Add(greeting);
-
-        // 次の入力をしやすくするため、入力欄を空にする
-        NameInput.Clear();
-        NameInput.Focus();
+        _timer.Start();
+        StatusText.Text = "計測中...";
     }
 
-    private void ClearHistory_Click(object sender, RoutedEventArgs e)
+    private void Stop_Click(object sender, RoutedEventArgs e)
     {
-        HistoryList.Items.Clear();
-        MessageText.Text = "履歴をクリアしました";
+        _timer.Stop();
+        StatusText.Text = "停止中";
+    }
+
+    // タイマーが時間になったときに呼ばれる
+    private void OnTimerTick(object? sender, EventArgs e)
+    {
+        // 目標 100 に少しずつ近づく + 小さな乱数（簡易チャンバの原型）
+        _value += (100 - _value) * 0.1 + (Random.Shared.NextDouble() - 0.5);
+        ValueText.Text = _value.ToString("F1");
     }
 }
