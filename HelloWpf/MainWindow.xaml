@@ -5,21 +5,33 @@
         Height="480" Width="640"
         WindowStartupLocation="CenterScreen">
     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="280">
-        <!-- 入力欄（コンソールの ReadLine に相当） -->
         <TextBox x:Name="NameInput"
                  FontSize="16"
                  Margin="0,0,0,12"
                  Padding="8,6"/>
 
-        <Button Content="あいさつする"
-                Height="36"
-                Margin="0,0,0,16"
-                Click="Greet_Click"/>
+        <!-- 横並びにボタンを2つ置く -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+            <Button Content="あいさつする"
+                    Width="130"
+                    Height="36"
+                    Margin="0,0,12,0"
+                    Click="Greet_Click"/>
+            <Button Content="履歴クリア"
+                    Width="130"
+                    Height="36"
+                    Click="ClearHistory_Click"/>
+        </StackPanel>
 
         <TextBlock x:Name="MessageText"
                    Text="名前を入れてボタンを押してね"
-                   FontSize="22"
+                   FontSize="18"
                    HorizontalAlignment="Center"
-                   TextWrapping="Wrap"/>
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,12"/>
+
+        <!-- これまでのあいさつを並べて表示するリスト -->
+        <TextBlock Text="履歴" FontWeight="SemiBold" Margin="0,0,0,4"/>
+        <ListBox x:Name="HistoryList" Height="160"/>
     </StackPanel>
 </Window>

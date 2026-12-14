@@ -2,7 +2,6 @@
 
 namespace HelloWpf;
 
-// このファイル = 画面の裏側の C# コード
 public partial class MainWindow : Window
 {
     public MainWindow()
@@ -10,10 +9,8 @@ public partial class MainWindow : Window
         InitializeComponent();
     }
 
-    // あいさつボタンが押されたとき
     private void Greet_Click(object sender, RoutedEventArgs e)
     {
-        // TextBox に入っている文字を取り出す（コンソールの name 変数と同じ発想）
         string name = NameInput.Text;
 
         if (string.IsNullOrWhiteSpace(name))
@@ -22,6 +19,20 @@ public partial class MainWindow : Window
             return;
         }
 
-        MessageText.Text = $"Hello, {name}!";
+        string greeting = $"Hello, {name}!";
+        MessageText.Text = greeting;
+
+        // リストの末尾に1行追加する（画面下の履歴に残る）
+        HistoryList.Items.Add(greeting);
+
+        // 次の入力をしやすくするため、入力欄を空にする
+        NameInput.Clear();
+        NameInput.Focus();
+    }
+
+    private void ClearHistory_Click(object sender, RoutedEventArgs e)
+    {
+        HistoryList.Items.Clear();
+        MessageText.Text = "履歴をクリアしました";
     }
 }
