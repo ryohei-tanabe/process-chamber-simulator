@@ -1,41 +1,88 @@
-﻿using System.Windows;
-using System.Windows.Threading;
+﻿using System.IO;
+using System.Net.Sockets;
+using System.Windows;
 
 namespace HelloWpf;
 
 public partial class MainWindow : Window
 {
-    private readonly DispatcherTimer _timer = new();
-
-    // 計算ロジックは別クラスへ（画面は表示とボタンだけ担当）
-    private readonly PseudoSensor _sensor = new(target: 100, initialValue: 0);
+    private TcpClient? _client;
+    private StreamReader? _reader;
+    private StreamWriter? _writer;
 
     public MainWindow()
     {
         InitializeComponent();
-
-        _timer.Interval = TimeSpan.FromMilliseconds(200);
-        _timer.Tick += OnTimerTick;
-
-        // 起動時の表示を合わせておく
-        ValueText.Text = _sensor.Value.ToString("F1");
     }
 
-    private void Start_Click(object sender, RoutedEventArgs e)
+    private async void Connect_Click(object sender, RoutedEventArgs e)
     {
-        _timer.Start();
-        StatusText.Text = "計測中...";
+        try
+        {
+            ConnectButton.IsEnabled = false;
+
+            _client = new TcpClient();
+            await _client.ConnectAsync("127.0.0.1", 5000);
+
+            var stream = _client.GetStream();
+            _reader = new StreamReader(stream);
+            _writer = new StreamWriter(stream) { AutoFlush = true };
+
+            AppendLog("接続しました");
+
+            // サーバーからの最初の1行（Welcome）を読む
+            var welcome = await _reader.ReadLineAsync();
+            AppendLog($"受信: {welcome}");
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"接続失敗: {ex.Message}");
+            ConnectButton.IsEnabled = true;
+            CloseConnection();
+        }
     }
 
-    private void Stop_Click(object sender, RoutedEventArgs e)
+    private async void Send_Click(object sender, RoutedEventArgs e)
     {
-        _timer.Stop();
-        StatusText.Text = "停止中";
+        if (_writer is null || _reader is null)
+        {
+            AppendLog("先に Connect してください");
+            return;
+        }
+
+        try
+        {
+            var message = MessageInput.Text;
+            await _writer.WriteLineAsync(message);
+            AppendLog($"送信: {message}");
+
+            var reply = await _reader.ReadLineAsync();
+            AppendLog($"受信: {reply}");
+
+            CloseConnection();
+            ConnectButton.IsEnabled = true;
+            AppendLog("切断しました（もう一度 Connect できます）");
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"通信エラー: {ex.Message}");
+            CloseConnection();
+            ConnectButton.IsEnabled = true;
+        }
     }
 
-    private void OnTimerTick(object? sender, EventArgs e)
+    private void AppendLog(string text)
     {
-        _sensor.Tick(); // 計算はセンサ側
-        ValueText.Text = _sensor.Value.ToString("F1"); // 画面は結果を表示するだけ
+        LogText.AppendText(text + Environment.NewLine);
+    }
+
+    private void CloseConnection()
+    {
+        try { _writer?.Dispose(); } catch { /* ignore */ }
+        try { _reader?.Dispose(); } catch { /* ignore */ }
+        try { _client?.Dispose(); } catch { /* ignore */ }
+        _writer = null;
+        _reader = null;
+        _client = null;
     }
 }
