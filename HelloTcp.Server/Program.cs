@@ -16,23 +16,32 @@ while (true)
     Console.WriteLine("client connected");
 
     using var stream = client.GetStream();
-    using var reader = new StreamReader(stream);
     using var writer = new StreamWriter(stream) { AutoFlush = true };
 
-    // クライアントへ Welcome を送る（コンソールには出さない）
-    var welcome = new TcpMessage("welcome", "Welcome from server");
-    await writer.WriteLineAsync(JsonSerializer.Serialize(welcome, jsonOptions));
+    // 疑似センサ値（以前 WPF 内にあった計算をサーバー側へ移した）
+    double value = 0;
 
-    // クライアントから 1行 JSON を受け取り、エコーして返す
-    var line = await reader.ReadLineAsync();
-    Console.WriteLine($"recv: {line}");
+    try
+    {
+        // 接続中は 200ms ごとに status を送り続ける
+        // クライアントが切断すると Write が失敗してループを抜ける
+        while (true)
+        {
+            value += (100 - value) * 0.1 + (Random.Shared.NextDouble() - 0.5);
 
-    var incoming = JsonSerializer.Deserialize<TcpMessage>(line!, jsonOptions);
-    var echo = new TcpMessage("echo", incoming?.Text ?? "");
-    await writer.WriteLineAsync(JsonSerializer.Serialize(echo, jsonOptions));
+            var status = new TcpMessage("status", Value: Math.Round(value, 1));
+            var json = JsonSerializer.Serialize(status, jsonOptions);
+            await writer.WriteLineAsync(json);
 
-    Console.WriteLine("client done");
+            await Task.Delay(200);
+        }
+    }
+    catch (Exception ex)
+    {
+        // 切断や書き込み失敗でここに来る
+        Console.WriteLine($"client disconnected: {ex.GetType().Name}");
+    }
 }
 
-// type と text だけ持つ簡易電文（HTTP の JSON ボディに近い）
-internal record TcpMessage(string Type, string Text);
+// text は使わないこともあるので省略可能にしている
+internal record TcpMessage(string Type, string? Text = null, double? Value = null);

@@ -15,7 +15,7 @@ public partial class MainWindow : Window
 
     private TcpClient? _client;
     private StreamReader? _reader;
-    private StreamWriter? _writer;
+    private CancellationTokenSource? _receiveCts;
 
     public MainWindow()
     {
@@ -33,70 +33,83 @@ public partial class MainWindow : Window
 
             var stream = _client.GetStream();
             _reader = new StreamReader(stream);
-            _writer = new StreamWriter(stream) { AutoFlush = true };
 
-            AppendLog("接続しました");
+            _receiveCts = new CancellationTokenSource();
+            StatusText.Text = "接続中（値を受信しています）";
+            DisconnectButton.IsEnabled = true;
 
-            var welcomeLine = await _reader.ReadLineAsync();
-            var welcome = JsonSerializer.Deserialize<TcpMessage>(welcomeLine!, JsonOptions);
-            AppendLog($"受信 raw: {welcomeLine}");
-            AppendLog($"受信 type={welcome?.Type}, text={welcome?.Text}");
+            // 受信は別ループで回し、画面は随時更新する
+            _ = ReceiveLoopAsync(_receiveCts.Token);
         }
         catch (Exception ex)
         {
-            AppendLog($"接続失敗: {ex.Message}");
-            ConnectButton.IsEnabled = true;
             CloseConnection();
+            ShowDisconnectedUi($"接続失敗: {ex.Message}");
         }
     }
 
-    private async void Send_Click(object sender, RoutedEventArgs e)
+    private void Disconnect_Click(object sender, RoutedEventArgs e)
     {
-        if (_writer is null || _reader is null)
-        {
-            AppendLog("先に Connect してください");
-            return;
-        }
+        CloseConnection();
+        ShowDisconnectedUi("切断しました");
+    }
+
+    private async Task ReceiveLoopAsync(CancellationToken ct)
+    {
+        string statusMessage = "切断しました";
 
         try
         {
-            var message = new TcpMessage("chat", MessageInput.Text);
-            var json = JsonSerializer.Serialize(message, JsonOptions);
-            await _writer.WriteLineAsync(json);
-            AppendLog($"送信: {json}");
+            while (!ct.IsCancellationRequested && _reader is not null)
+            {
+                var line = await _reader.ReadLineAsync(ct);
+                if (line is null)
+                {
+                    break; // サーバー側が切った
+                }
 
-            var replyLine = await _reader.ReadLineAsync();
-            var reply = JsonSerializer.Deserialize<TcpMessage>(replyLine!, JsonOptions);
-            AppendLog($"受信 raw: {replyLine}");
-            AppendLog($"受信 type={reply?.Type}, text={reply?.Text}");
-
-            CloseConnection();
-            ConnectButton.IsEnabled = true;
-            AppendLog("切断しました（もう一度 Connect できます）");
+                var message = JsonSerializer.Deserialize<TcpMessage>(line, JsonOptions);
+                if (message?.Type == "status" && message.Value is double value)
+                {
+                    // 受信ループは UI スレッドとは限らないので、画面更新は Dispatcher 経由
+                    Dispatcher.Invoke(() => ValueText.Text = value.ToString("F1"));
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Disconnect でキャンセルされたとき
         }
         catch (Exception ex)
         {
-            AppendLog($"通信エラー: {ex.Message}");
-            CloseConnection();
-            ConnectButton.IsEnabled = true;
+            statusMessage = $"受信終了: {ex.GetType().Name}";
+        }
+        finally
+        {
+            Dispatcher.Invoke(() =>
+            {
+                CloseConnection();
+                ShowDisconnectedUi(statusMessage);
+            });
         }
     }
 
-    private void AppendLog(string text)
+    private void ShowDisconnectedUi(string status)
     {
-        LogText.AppendText(text + Environment.NewLine);
+        StatusText.Text = status;
+        ConnectButton.IsEnabled = true;
+        DisconnectButton.IsEnabled = false;
     }
 
     private void CloseConnection()
     {
-        try { _writer?.Dispose(); } catch { /* ignore */ }
+        try { _receiveCts?.Cancel(); } catch { /* ignore */ }
         try { _reader?.Dispose(); } catch { /* ignore */ }
         try { _client?.Dispose(); } catch { /* ignore */ }
-        _writer = null;
+        _receiveCts = null;
         _reader = null;
         _client = null;
     }
 
-    // サーバーと同じ形の簡易電文
-    private sealed record TcpMessage(string Type, string Text);
+    private sealed record TcpMessage(string Type, string? Text = null, double? Value = null);
 }
