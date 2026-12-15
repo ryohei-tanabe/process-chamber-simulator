@@ -5,7 +5,7 @@
         Height="360" Width="420"
         WindowStartupLocation="CenterScreen">
     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="300">
-        <TextBlock Text="先に HelloTcp.Server を起動してから Connect"
+        <TextBlock Text="先に Server 起動 → Connect。送受信は1行JSONです"
                    TextWrapping="Wrap"
                    Margin="0,0,0,12"
                    Foreground="#666"/>

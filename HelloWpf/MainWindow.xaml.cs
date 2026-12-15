@@ -1,11 +1,18 @@
 ﻿using System.IO;
 using System.Net.Sockets;
+using System.Text.Json;
 using System.Windows;
 
 namespace HelloWpf;
 
 public partial class MainWindow : Window
 {
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true
+    };
+
     private TcpClient? _client;
     private StreamReader? _reader;
     private StreamWriter? _writer;
@@ -30,9 +37,10 @@ public partial class MainWindow : Window
 
             AppendLog("接続しました");
 
-            // サーバーからの最初の1行（Welcome）を読む
-            var welcome = await _reader.ReadLineAsync();
-            AppendLog($"受信: {welcome}");
+            var welcomeLine = await _reader.ReadLineAsync();
+            var welcome = JsonSerializer.Deserialize<TcpMessage>(welcomeLine!, JsonOptions);
+            AppendLog($"受信 raw: {welcomeLine}");
+            AppendLog($"受信 type={welcome?.Type}, text={welcome?.Text}");
         }
         catch (Exception ex)
         {
@@ -52,12 +60,15 @@ public partial class MainWindow : Window
 
         try
         {
-            var message = MessageInput.Text;
-            await _writer.WriteLineAsync(message);
-            AppendLog($"送信: {message}");
+            var message = new TcpMessage("chat", MessageInput.Text);
+            var json = JsonSerializer.Serialize(message, JsonOptions);
+            await _writer.WriteLineAsync(json);
+            AppendLog($"送信: {json}");
 
-            var reply = await _reader.ReadLineAsync();
-            AppendLog($"受信: {reply}");
+            var replyLine = await _reader.ReadLineAsync();
+            var reply = JsonSerializer.Deserialize<TcpMessage>(replyLine!, JsonOptions);
+            AppendLog($"受信 raw: {replyLine}");
+            AppendLog($"受信 type={reply?.Type}, text={reply?.Text}");
 
             CloseConnection();
             ConnectButton.IsEnabled = true;
@@ -85,4 +96,7 @@ public partial class MainWindow : Window
         _reader = null;
         _client = null;
     }
+
+    // サーバーと同じ形の簡易電文
+    private sealed record TcpMessage(string Type, string Text);
 }
