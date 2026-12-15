@@ -5,7 +5,7 @@
         Height="360" Width="420"
         WindowStartupLocation="CenterScreen">
     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="300">
-        <TextBlock Text="Server起動後に Connect。切断で停止"
+        <TextBlock Text="Server起動→Connect。95超で自動停止 / Disconnectでも停止"
                    TextWrapping="Wrap"
                    Margin="0,0,0,12"
                    Foreground="#666"/>

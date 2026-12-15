@@ -13,6 +13,9 @@ public partial class MainWindow : Window
         PropertyNameCaseInsensitive = true
     };
 
+    // この値を超えたらフェールセーフで自動切断（ポートフォリオの異常停止の原型）
+    private const double MaxValue = 95;
+
     private TcpClient? _client;
     private StreamReader? _reader;
     private CancellationTokenSource? _receiveCts;
@@ -73,6 +76,13 @@ public partial class MainWindow : Window
                 {
                     // 受信ループは UI スレッドとは限らないので、画面更新は Dispatcher 経由
                     Dispatcher.Invoke(() => ValueText.Text = value.ToString("F1"));
+
+                    // しきい値超え → 自動停止（finally で切断＆画面更新）
+                    if (value > MaxValue)
+                    {
+                        statusMessage = $"異常停止: {MaxValue} を超えました ({value:F1})";
+                        break;
+                    }
                 }
             }
         }

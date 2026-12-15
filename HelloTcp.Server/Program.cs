@@ -18,7 +18,7 @@ while (true)
     using var stream = client.GetStream();
     using var writer = new StreamWriter(stream) { AutoFlush = true };
 
-    // 疑似センサ値（以前 WPF 内にあった計算をサーバー側へ移した）
+    // 疑似センサ値
     double value = 0;
 
     try
