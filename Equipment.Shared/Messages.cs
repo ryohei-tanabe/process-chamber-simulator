@@ -11,6 +11,7 @@ public sealed record ProtocolMessage(
     double? Pressure = null,
     double? Temperature = null,
     int? StepIndex = null,
+    string? StepName = null,
     string? Alarm = null);
 
 public static class MessageTypes

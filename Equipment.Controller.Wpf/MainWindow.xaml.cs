@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private CancellationTokenSource? _receiveCts;
     private bool _autoStopSent;
     private string? _lastLoggedAlarm;
+    private int? _lastLoggedStepIndex;
 
     public MainWindow()
     {
@@ -40,6 +41,7 @@ public partial class MainWindow : Window
             _receiveCts = new CancellationTokenSource();
             _autoStopSent = false;
             _lastLoggedAlarm = null;
+            _lastLoggedStepIndex = null;
             DisconnectButton.IsEnabled = true;
             StatusText.Text = "接続中";
             AppendLog("Connected to 127.0.0.1:5001");
@@ -146,7 +148,21 @@ public partial class MainWindow : Window
         StateText.Text = $"State: {message.State ?? "-"}";
         PressureText.Text = $"Pressure: {message.Pressure?.ToString("F1") ?? "-"} Torr";
         TemperatureText.Text = $"Temperature: {message.Temperature?.ToString("F1") ?? "-"} °C";
-        StepText.Text = $"Step: {(message.StepIndex is >= 0 ? message.StepIndex.ToString() : "-")}";
+        if (message.StepIndex is >= 0)
+        {
+            var name = string.IsNullOrWhiteSpace(message.StepName) ? "" : $" ({message.StepName})";
+            StepText.Text = $"Step: {message.StepIndex}{name}";
+            if (_lastLoggedStepIndex != message.StepIndex)
+            {
+                _lastLoggedStepIndex = message.StepIndex;
+                AppendLog($"Recipe step {message.StepIndex}{name}");
+            }
+        }
+        else
+        {
+            StepText.Text = "Step: -";
+            _lastLoggedStepIndex = null;
+        }
 
         if (!string.IsNullOrWhiteSpace(message.Alarm))
         {

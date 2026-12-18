@@ -7,8 +7,8 @@ internal sealed class Chamber
 {
     private static readonly RecipeStep[] Recipe =
     [
-        new RecipeStep(760, 150, 25), // ① 加熱
-        new RecipeStep(10, 150, 25)   // ② 減圧
+        new RecipeStep("Heat", 760, 150, 25),          // ① 加熱
+        new RecipeStep("Depressurize", 10, 150, 25)  // ② 減圧
     ];
 
     private double _targetPressure = 760;
@@ -104,7 +104,11 @@ internal sealed class Chamber
         Pressure: Math.Round(Pressure, 1),
         Temperature: Math.Round(Temperature, 1),
         StepIndex: _stepIndex,
+        StepName: CurrentStepName(),
         Alarm: Alarm);
+
+    private string? CurrentStepName() =>
+        _stepIndex >= 0 && _stepIndex < Recipe.Length ? Recipe[_stepIndex].Name : null;
 
     private void ApplyCurrentStep()
     {
@@ -112,8 +116,12 @@ internal sealed class Chamber
         _targetPressure = step.TargetPressure;
         _targetTemperature = step.TargetTemperature;
         _stepTicksRemaining = step.DurationTicks;
-        Console.WriteLine($"[recipe] step {_stepIndex}: P→{step.TargetPressure}, T→{step.TargetTemperature}");
+        Console.WriteLine($"[recipe] step {_stepIndex} {step.Name}: P→{step.TargetPressure}, T→{step.TargetTemperature}");
     }
 
-    private sealed record RecipeStep(double TargetPressure, double TargetTemperature, int DurationTicks);
+    private sealed record RecipeStep(
+        string Name,
+        double TargetPressure,
+        double TargetTemperature,
+        int DurationTicks);
 }

@@ -21,7 +21,7 @@ dotnet run --project Equipment.Controller.Wpf
 ```
 
 1. Controller で **Connect**
-2. **Start** でレシピ実行（加熱 → 減圧 → Idle）
+2. **Start** でレシピ実行（`Heat` → `Depressurize` → Idle）。Step 名は画面と Event Log に出る
 3. 異常デモ: Sim コンソールで **F** → 圧力スパイク → Controller が自動 **Stop**
 4. **Reset** で Idle に戻して再実行可能
 
