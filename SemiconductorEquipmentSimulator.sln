@@ -9,6 +9,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HelloWpf", "HelloWpf\HelloW
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HelloTcp.Server", "HelloTcp.Server\HelloTcp.Server.csproj", "{57D7CC8B-455C-488F-9867-2C2EF6DA0FC5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Equipment.Shared", "Equipment.Shared\Equipment.Shared.csproj", "{F3D1CCBE-A3AB-48F4-AE40-4F36D367049F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Equipment.HardwareSim", "Equipment.HardwareSim\Equipment.HardwareSim.csproj", "{FD124EE4-522C-47D8-8E01-F765C9206FDB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Equipment.Controller.Wpf", "Equipment.Controller.Wpf\Equipment.Controller.Wpf.csproj", "{F1377E55-D6DF-49B8-9CED-31145AF26F1E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +36,17 @@ Global
 		{57D7CC8B-455C-488F-9867-2C2EF6DA0FC5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{57D7CC8B-455C-488F-9867-2C2EF6DA0FC5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{57D7CC8B-455C-488F-9867-2C2EF6DA0FC5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F3D1CCBE-A3AB-48F4-AE40-4F36D367049F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F3D1CCBE-A3AB-48F4-AE40-4F36D367049F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F3D1CCBE-A3AB-48F4-AE40-4F36D367049F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F3D1CCBE-A3AB-48F4-AE40-4F36D367049F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FD124EE4-522C-47D8-8E01-F765C9206FDB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FD124EE4-522C-47D8-8E01-F765C9206FDB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FD124EE4-522C-47D8-8E01-F765C9206FDB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FD124EE4-522C-47D8-8E01-F765C9206FDB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F1377E55-D6DF-49B8-9CED-31145AF26F1E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F1377E55-D6DF-49B8-9CED-31145AF26F1E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F1377E55-D6DF-49B8-9CED-31145AF26F1E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F1377E55-D6DF-49B8-9CED-31145AF26F1E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

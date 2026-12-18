@@ -1,0 +1,11 @@
+---
+description: Git commits must be solo under the user's name only
+alwaysApply: true
+---
+
+# Solo Git Authorship
+
+- All commits in this repo must appear as **Ryohei Tanabe alone** (no Cursor / Grok / agent co-authors).
+- Do **not** add `Co-authored-by:` trailers to commit messages.
+- Author/committer stay as the local `user.name` / `user.email` (`Ryohei Tanabe <ryohei.tanabe1371@gmail.com>`).
+- If a commit somehow gains `Co-authored-by`, strip it before push (amend or history rewrite only when the user asks).

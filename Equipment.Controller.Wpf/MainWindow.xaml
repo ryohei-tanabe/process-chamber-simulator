@@ -1,0 +1,65 @@
+﻿<Window x:Class="Equipment.Controller.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Chamber Controller (MVP)"
+        Height="640" Width="720"
+        MinHeight="560" MinWidth="640"
+        FontSize="18"
+        WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="36" VerticalAlignment="Center" HorizontalAlignment="Center" Width="560">
+        <TextBlock Text="HardwareSim (port 5001) を先に起動"
+                   FontSize="18"
+                   Foreground="#555"
+                   Margin="0,0,0,20"/>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+            <Button x:Name="ConnectButton"
+                    Content="Connect"
+                    FontSize="18"
+                    Width="140" Height="48"
+                    Margin="0,0,12,0"
+                    Click="Connect_Click"/>
+            <Button x:Name="DisconnectButton"
+                    Content="Disconnect"
+                    FontSize="18"
+                    Width="140" Height="48"
+                    IsEnabled="False"
+                    Click="Disconnect_Click"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,28">
+            <Button Content="Start"
+                    FontSize="18"
+                    Width="120" Height="48"
+                    Margin="0,0,12,0"
+                    Click="Start_Click"/>
+            <Button Content="Stop"
+                    FontSize="18"
+                    Width="120" Height="48"
+                    Margin="0,0,12,0"
+                    Click="Stop_Click"/>
+            <Button Content="Reset"
+                    FontSize="18"
+                    Width="120" Height="48"
+                    Click="Reset_Click"/>
+        </StackPanel>
+
+        <TextBlock x:Name="StateText" Text="State: -" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,14"/>
+        <TextBlock x:Name="PressureText" Text="Pressure: -" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,14"/>
+        <TextBlock x:Name="TemperatureText" Text="Temperature: -" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,14"/>
+        <TextBlock x:Name="StepText" Text="Step: -" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,24"/>
+
+        <TextBlock x:Name="StatusText"
+                   Text="未接続"
+                   FontSize="20"
+                   FontWeight="SemiBold"
+                   TextWrapping="Wrap"
+                   Foreground="#B00020"
+                   Margin="0,0,0,16"/>
+
+        <TextBlock FontSize="16"
+                   Foreground="#555"
+                   TextWrapping="Wrap"
+                   Text="異常デモ: Sim コンソールで F → 圧力スパイク → 自動 Stop"/>
+    </StackPanel>
+</Window>
