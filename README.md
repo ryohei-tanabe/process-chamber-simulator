@@ -10,7 +10,6 @@ C# / .NET / WPF の学習兼ポートフォリオ用ミニシミュレータで�
 | `Equipment.Shared` | 電文 DTO と JSON ヘルパー（契約） |
 | `Equipment.HardwareSim` | 疑似装置（コンソール TCP サーバ, port **5001**） |
 | `Equipment.Controller.Wpf` | 操作・監視・しきい値インターロック（WPF） |
-| `HelloWorld` / `HelloWpf` / `HelloTcp.Server` | 学習用ステップ（本 MVP 本体ではない） |
 
 ## 起動
 
