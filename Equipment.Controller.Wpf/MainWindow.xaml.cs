@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private StreamWriter? _writer;
     private CancellationTokenSource? _receiveCts;
     private bool _autoStopSent;
+    private string? _lastLoggedAlarm;
 
     public MainWindow()
     {
@@ -38,21 +39,29 @@ public partial class MainWindow : Window
 
             _receiveCts = new CancellationTokenSource();
             _autoStopSent = false;
+            _lastLoggedAlarm = null;
             DisconnectButton.IsEnabled = true;
             StatusText.Text = "接続中";
+            AppendLog("Connected to 127.0.0.1:5001");
             _ = ReceiveLoopAsync(_receiveCts.Token);
         }
         catch (Exception ex)
         {
             CloseConnection();
             ShowDisconnectedUi($"接続失敗: {ex.Message}");
+            AppendLog($"Connect failed: {ex.Message}");
         }
     }
 
     private void Disconnect_Click(object sender, RoutedEventArgs e)
     {
+        // 受信ループの finally が UI 更新とログを行う
         CloseConnection();
-        ShowDisconnectedUi("切断しました");
+    }
+
+    private void ClearLog_Click(object sender, RoutedEventArgs e)
+    {
+        EventLogList.Items.Clear();
     }
 
     private async void Start_Click(object sender, RoutedEventArgs e) => await SendAsync(MessageTypes.Start);
@@ -81,10 +90,12 @@ public partial class MainWindow : Window
             }
 
             await _writer.WriteLineAsync(LineJson.Serialize(new ProtocolMessage(type)));
+            AppendLog($"Sent: {type}");
         }
         catch (Exception ex)
         {
             StatusText.Text = $"送信失敗: {ex.Message}";
+            AppendLog($"Send failed: {ex.Message}");
         }
     }
 
@@ -125,6 +136,7 @@ public partial class MainWindow : Window
             {
                 CloseConnection();
                 ShowDisconnectedUi(statusMessage);
+                AppendLog(statusMessage);
             });
         }
     }
@@ -139,6 +151,15 @@ public partial class MainWindow : Window
         if (!string.IsNullOrWhiteSpace(message.Alarm))
         {
             StatusText.Text = message.Alarm;
+            if (!string.Equals(_lastLoggedAlarm, message.Alarm, StringComparison.Ordinal))
+            {
+                _lastLoggedAlarm = message.Alarm;
+                AppendLog($"Alarm: {message.Alarm}");
+            }
+        }
+        else
+        {
+            _lastLoggedAlarm = null;
         }
 
         if (message.State == EquipmentStates.Running &&
@@ -178,7 +199,15 @@ public partial class MainWindow : Window
 
         _autoStopSent = true;
         StatusText.Text = reason;
+        AppendLog($"Interlock: {reason} → auto Stop");
         _ = SendAsync(MessageTypes.Stop);
+    }
+
+    private void AppendLog(string text)
+    {
+        var line = $"{DateTime.Now:HH:mm:ss}  {text}";
+        EventLogList.Items.Add(line);
+        EventLogList.ScrollIntoView(line);
     }
 
     private void ShowDisconnectedUi(string status)

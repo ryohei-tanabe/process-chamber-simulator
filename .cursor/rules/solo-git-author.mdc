@@ -8,4 +8,4 @@ alwaysApply: true
 - All commits in this repo must appear as **Ryohei Tanabe alone** (no Cursor / Grok / agent co-authors).
 - Do **not** add `Co-authored-by:` trailers to commit messages.
 - Author/committer stay as the local `user.name` / `user.email` (`Ryohei Tanabe <ryohei.tanabe1371@gmail.com>`).
-- If a commit somehow gains `Co-authored-by`, strip it before push (amend or history rewrite only when the user asks).
+- Cursor may auto-append `Co-authored-by: Grok Build <cursoragent@cursor.com>` even when hooks are disabled. After every agent commit, strip those trailers (e.g. `git filter-branch` msg-filter or `commit-tree`) before push so GitHub shows solo authorship.

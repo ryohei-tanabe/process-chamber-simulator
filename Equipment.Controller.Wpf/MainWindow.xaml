@@ -2,11 +2,11 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Chamber Controller (MVP)"
-        Height="640" Width="720"
-        MinHeight="560" MinWidth="640"
+        Height="780" Width="720"
+        MinHeight="700" MinWidth="640"
         FontSize="18"
         WindowStartupLocation="CenterScreen">
-    <StackPanel Margin="36" VerticalAlignment="Center" HorizontalAlignment="Center" Width="560">
+    <StackPanel Margin="36" VerticalAlignment="Top" HorizontalAlignment="Center" Width="560">
         <TextBlock Text="HardwareSim (port 5001) を先に起動"
                    FontSize="18"
                    Foreground="#555"
@@ -60,6 +60,23 @@
         <TextBlock FontSize="16"
                    Foreground="#555"
                    TextWrapping="Wrap"
+                   Margin="0,0,0,12"
                    Text="異常デモ: Sim コンソールで F → 圧力スパイク → 自動 Stop"/>
+
+        <DockPanel Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right"
+                    Content="Clear Log"
+                    FontSize="16"
+                    Width="120" Height="40"
+                    Click="ClearLog_Click"/>
+            <TextBlock Text="Event Log"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+        </DockPanel>
+        <ListBox x:Name="EventLogList"
+                 Height="160"
+                 FontSize="16"
+                 Padding="4"/>
     </StackPanel>
 </Window>
