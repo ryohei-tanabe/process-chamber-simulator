@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Net.Sockets;
 using System.Windows;
+using System.Windows.Media;
 using Equipment.Shared;
 
 namespace Equipment.Controller.Wpf;
@@ -43,7 +44,7 @@ public partial class MainWindow : Window
             _lastLoggedAlarm = null;
             _lastLoggedStepIndex = null;
             DisconnectButton.IsEnabled = true;
-            StatusText.Text = "接続中";
+            SetStatus("接続中");
             AppendLog("Connected to 127.0.0.1:5001");
             _ = ReceiveLoopAsync(_receiveCts.Token);
         }
@@ -80,7 +81,7 @@ public partial class MainWindow : Window
     {
         if (_writer is null)
         {
-            StatusText.Text = "先に Connect してください";
+            SetStatus("先に Connect してください", alert: true);
             return;
         }
 
@@ -96,7 +97,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            StatusText.Text = $"送信失敗: {ex.Message}";
+            SetStatus($"送信失敗: {ex.Message}", alert: true);
             AppendLog($"Send failed: {ex.Message}");
         }
     }
@@ -145,13 +146,13 @@ public partial class MainWindow : Window
 
     private void ApplyStatus(ProtocolMessage message)
     {
-        StateText.Text = $"State: {message.State ?? "-"}";
-        PressureText.Text = $"Pressure: {message.Pressure?.ToString("F1") ?? "-"} Torr";
-        TemperatureText.Text = $"Temperature: {message.Temperature?.ToString("F1") ?? "-"} °C";
+        StateValue.Text = message.State ?? "-";
+        PressureValue.Text = message.Pressure is double p ? $"{p:F1} Torr" : "-";
+        TemperatureValue.Text = message.Temperature is double t ? $"{t:F1} °C" : "-";
         if (message.StepIndex is >= 0)
         {
             var name = string.IsNullOrWhiteSpace(message.StepName) ? "" : $" ({message.StepName})";
-            StepText.Text = $"Step: {message.StepIndex}{name}";
+            StepValue.Text = $"{message.StepIndex}{name}";
             if (_lastLoggedStepIndex != message.StepIndex)
             {
                 _lastLoggedStepIndex = message.StepIndex;
@@ -160,13 +161,13 @@ public partial class MainWindow : Window
         }
         else
         {
-            StepText.Text = "Step: -";
+            StepValue.Text = "-";
             _lastLoggedStepIndex = null;
         }
 
         if (!string.IsNullOrWhiteSpace(message.Alarm))
         {
-            StatusText.Text = message.Alarm;
+            SetStatus(message.Alarm, alert: true);
             if (!string.Equals(_lastLoggedAlarm, message.Alarm, StringComparison.Ordinal))
             {
                 _lastLoggedAlarm = message.Alarm;
@@ -214,7 +215,7 @@ public partial class MainWindow : Window
         }
 
         _autoStopSent = true;
-        StatusText.Text = reason;
+        SetStatus(reason, alert: true);
         AppendLog($"Interlock: {reason} → auto Stop");
         _ = SendAsync(MessageTypes.Stop);
     }
@@ -226,9 +227,30 @@ public partial class MainWindow : Window
         EventLogList.ScrollIntoView(line);
     }
 
+    private void SetStatus(string text, bool alert = false)
+    {
+        StatusText.Text = text;
+        if (alert)
+        {
+            StatusBanner.Background = new SolidColorBrush(Color.FromRgb(0xF8, 0xED, 0xED));
+            StatusBanner.BorderBrush = new SolidColorBrush(Color.FromRgb(0xE2, 0xC8, 0xC8));
+            StatusText.Foreground = new SolidColorBrush(Color.FromRgb(0x8A, 0x3A, 0x3A));
+        }
+        else
+        {
+            StatusBanner.Background = new SolidColorBrush(Color.FromRgb(0xE8, 0xF0, 0xEA));
+            StatusBanner.BorderBrush = new SolidColorBrush(Color.FromRgb(0xC5, 0xD8, 0xCB));
+            StatusText.Foreground = new SolidColorBrush(Color.FromRgb(0x2F, 0x6B, 0x4F));
+        }
+    }
+
     private void ShowDisconnectedUi(string status)
     {
-        StatusText.Text = status;
+        SetStatus(status, alert: true);
+        StateValue.Text = "-";
+        PressureValue.Text = "-";
+        TemperatureValue.Text = "-";
+        StepValue.Text = "-";
         ConnectButton.IsEnabled = true;
         DisconnectButton.IsEnabled = false;
     }

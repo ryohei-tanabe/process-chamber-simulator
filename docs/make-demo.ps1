@@ -137,8 +137,8 @@ $uiHwnd = Wait-Window "Chamber Controller"
 
 [Win32Demo]::ShowWindow($simHwnd, [Win32Demo]::SW_RESTORE) | Out-Null
 [Win32Demo]::ShowWindow($uiHwnd, [Win32Demo]::SW_RESTORE) | Out-Null
-[Win32Demo]::MoveWindow($simHwnd, 20, 40, 700, 760, $true) | Out-Null
-[Win32Demo]::MoveWindow($uiHwnd, 740, 20, 720, 780, $true) | Out-Null
+[Win32Demo]::MoveWindow($simHwnd, 20, 40, 700, 820, $true) | Out-Null
+[Win32Demo]::MoveWindow($uiHwnd, 740, 20, 920, 1100, $true) | Out-Null
 [Win32Demo]::SetWindowPos($simHwnd, [Win32Demo]::HWND_TOPMOST, 0, 0, 0, 0, [Win32Demo]::SWP_NOMOVE -bor [Win32Demo]::SWP_NOSIZE -bor [Win32Demo]::SWP_SHOWWINDOW) | Out-Null
 [Win32Demo]::SetWindowPos($uiHwnd, [Win32Demo]::HWND_TOPMOST, 0, 0, 0, 0, [Win32Demo]::SWP_NOMOVE -bor [Win32Demo]::SWP_NOSIZE -bor [Win32Demo]::SWP_SHOWWINDOW) | Out-Null
 Start-Sleep -Seconds 1
@@ -146,7 +146,7 @@ Start-Sleep -Seconds 1
 Write-Host "Recording..."
 $ffArgs = @(
     "-y", "-f", "gdigrab", "-framerate", "10",
-    "-offset_x", "0", "-offset_y", "0", "-video_size", "1480x820",
+    "-offset_x", "0", "-offset_y", "0", "-video_size", "1680x1140",
     "-i", "desktop", "-t", "40", "-pix_fmt", "yuv420p", $raw
 )
 $ff = Start-Process -FilePath $ffmpeg -ArgumentList $ffArgs -PassThru -WindowStyle Hidden
