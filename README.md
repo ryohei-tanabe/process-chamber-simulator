@@ -3,6 +3,12 @@
 C# / .NET / WPF で作った、半導体プロセス装置の制御シミュレータです。  
 疑似チャンバ（HardwareSim）と上位コントローラ画面（Controller.Wpf）を、改行区切り JSON over TCP でつなぎます。
 
+![Demo](docs/demo.gif)
+
+本編（再生・シーク可）: [`docs/demo.mp4`](docs/demo.mp4)  
+流れ: Connect → Start（Heat → Depressurize）→ Sim で **F** → Interlock → 自動 Stop → Reset  
+撮り直し: [`docs/record-demo.md`](docs/record-demo.md)
+
 ## このリポジトリで見せること
 
 - 装置状態（Idle / Running / Stopped）と圧力・温度・レシピ Step のライブ監視
@@ -92,16 +98,6 @@ dotnet run --project Equipment.Controller.Wpf
 2. **Start** でレシピ実行（`Heat` → `Depressurize` → Idle）。Step 名は画面と Event Log に出る
 3. 異常デモ: Sim コンソールで **F** → 圧力スパイク → Controller が自動 **Stop**
 4. **Reset** で Idle に戻して再実行可能
-
-## デモ動画
-
-README 上ですぐ動くプレビュー（GIF）と、シーク可能な本編（MP4）を置いています。
-
-![Demo](docs/demo.gif)
-
-- 本編（再生・シーク可）: [`docs/demo.mp4`](docs/demo.mp4)
-- 流れ: Connect → Start（Heat → Depressurize）→ Sim で **F** → Interlock → 自動 Stop → Reset
-- 撮り直し: [`docs/record-demo.md`](docs/record-demo.md) または `powershell -File docs/make-demo.ps1`
 
 ## デモで見せること
 
