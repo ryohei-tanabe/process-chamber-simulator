@@ -26,16 +26,7 @@ Web 開発から C# / WPF / TCP を学びながら、装置とホストの会話
 
 ## 構成図
 
-```mermaid
-flowchart LR
-  Controller["Equipment.Controller.Wpf<br/>上位コントローラ画面<br/>Connect / Start / Stop<br/>圧力・温度・Step 表示<br/>しきい値インターロック<br/>Event Log"]
-  Sim["Equipment.HardwareSim<br/>疑似装置 / コンソール<br/>Chamber 状態機械<br/>レシピ Heat → Depressurize<br/>F キーで圧力スパイク"]
-  Shared["Equipment.Shared<br/>ProtocolMessage / LineJson<br/>両側が共有するメッセージの契約"]
-
-  Controller <-->|"TCP :5001<br/>line-delimited JSON"| Sim
-  Controller --> Shared
-  Sim --> Shared
-```
+![構成図](docs/architecture.png)
 
 正常系の流れ:
 
