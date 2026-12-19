@@ -1,4 +1,4 @@
-# Semiconductor Equipment Simulator (MVP)
+# Semiconductor Equipment Simulator
 
 C# / .NET / WPF で作った、半導体プロセス装置の制御シミュレータです。  
 疑似チャンバ（HardwareSim）と上位コントローラ画面（Controller.Wpf）を、改行区切り JSON over TCP でつなぎます。
@@ -69,7 +69,7 @@ Running 中に Sim で F → 圧力スパイク → Controller が自動 Stop �
 
 ## SECS/GEM 対応表（実装なし・概念マッピング）
 
-本MVPの独自 JSON を、工場ホスト連携でよく出る SECS/GEM の概念に対応づけた表です。  
+このシミュレータの独自 JSON を、工場ホスト連携でよく出る SECS/GEM の概念に対応づけた表です。  
 「同じ問題領域を扱っている」ことを示すための説明用であり、**実際の HSMS / SxFy は送受信していません**。
 
 | このシミュレータ | SECS/GEM での近い概念 | 説明 |

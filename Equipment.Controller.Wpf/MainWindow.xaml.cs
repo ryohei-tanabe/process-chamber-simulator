@@ -177,6 +177,11 @@ public partial class MainWindow : Window
         else
         {
             _lastLoggedAlarm = null;
+            // インターロック直後は Stop 反映前に Alarm が空のことがある
+            if (!_autoStopSent)
+            {
+                SetStatus("接続中");
+            }
         }
 
         if (message.State == EquipmentStates.Running &&
