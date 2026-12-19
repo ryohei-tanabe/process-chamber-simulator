@@ -1,7 +1,7 @@
 namespace Equipment.Shared;
 
 /// <summary>
-/// 装置↔画面で使う1電文。1行JSONで送る。
+/// 装置↔画面で使う1メッセージ。1行JSONで送る。
 /// Type: start | stop | reset | status
 /// State: Idle | Running | Stopped（主に status）
 /// </summary>

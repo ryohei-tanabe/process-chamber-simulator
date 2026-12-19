@@ -6,8 +6,7 @@ C# / .NET / WPF で作った、半導体プロセス装置の制御シミュレ�
 ![Demo](docs/demo.gif)
 
 本編（再生・シーク可）: [`docs/demo.mp4`](docs/demo.mp4)  
-流れ: Connect → Start（Heat → Depressurize）→ Sim で **F** → Interlock → 自動 Stop → Reset  
-撮り直し: [`docs/record-demo.md`](docs/record-demo.md)
+流れ: Connect → Start（Heat → Depressurize）→ Sim で **F** → Interlock → 自動 Stop → Reset
 
 ## このリポジトリで見せること
 
@@ -27,24 +26,15 @@ Web 開発から C# / WPF / TCP を学びながら、装置とホストの会話
 
 ## 構成図
 
-```text
-┌──────────────────────────┐         TCP :5001          ┌──────────────────────────┐
-│  Equipment.Controller.Wpf │  ←── line-delimited JSON ──→ │  Equipment.HardwareSim    │
-│  （上位コントローラ画面）   │         往復               │  （疑似装置 / コンソール）   │
-│                          │                            │                          │
-│  · Connect / Start/Stop  │                            │  · Chamber 状態機械       │
-│  · 圧力・温度・Step 表示  │                            │  · レシピ Heat→Depress. │
-│  · しきい値インターロック  │                            │  · F キーで圧力スパイク   │
-│  · Event Log             │                            │                          │
-└────────────┬─────────────┘                            └────────────┬─────────────┘
-             │                                                       │
-             └──────────────────┐                 ┌──────────────────┘
-                                ▼                 ▼
-                     ┌─────────────────────────────────┐
-                     │       Equipment.Shared          │
-                     │  ProtocolMessage / LineJson     │
-                     │  （両側が共有する電文の契約）      │
-                     └─────────────────────────────────┘
+```mermaid
+flowchart LR
+  Controller["Equipment.Controller.Wpf<br/>上位コントローラ画面<br/>Connect / Start / Stop<br/>圧力・温度・Step 表示<br/>しきい値インターロック<br/>Event Log"]
+  Sim["Equipment.HardwareSim<br/>疑似装置 / コンソール<br/>Chamber 状態機械<br/>レシピ Heat → Depressurize<br/>F キーで圧力スパイク"]
+  Shared["Equipment.Shared<br/>ProtocolMessage / LineJson<br/>両側が共有するメッセージの契約"]
+
+  Controller <-->|"TCP :5001<br/>line-delimited JSON"| Sim
+  Controller --> Shared
+  Sim --> Shared
 ```
 
 正常系の流れ:
@@ -63,7 +53,7 @@ Running 中に Sim で F → 圧力スパイク → Controller が自動 Stop �
 
 | プロジェクト | 役割 |
 |--------------|------|
-| `Equipment.Shared` | 電文 DTO と JSON ヘルパー（契約） |
+| `Equipment.Shared` | メッセージ DTO と JSON ヘルパー（契約） |
 | `Equipment.HardwareSim` | 疑似装置（コンソール TCP サーバ, port **5001**） |
 | `Equipment.Controller.Wpf` | 操作・監視・しきい値インターロック（WPF） |
 
