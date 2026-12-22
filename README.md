@@ -1,7 +1,7 @@
 # Process Chamber Simulator
 
 C# / .NET / WPF で作った、プロセスチャンバの制御シミュレータです。  
-疑似チャンバ（HardwareSim）と上位コントローラ画面（Controller.Wpf）を、改行区切り JSON over TCP でつなぎます。
+疑似チャンバ（HardwareSim）と上位コントローラ画面（Controller.Wpf）を、JSON over TCP でつなぎます。
 
 ![Demo](docs/demo.gif)
 
@@ -53,7 +53,7 @@ Running 中に Sim で F → 圧力スパイク → Controller が自動 Stop �
 
 | このシミュレータ | SECS/GEM での近い概念 | 説明 |
 |------------------|----------------------|------|
-| TCP 常時接続 + 行JSON | HSMS セッション上のメッセージ交換 | 永続コネクションでホスト↔装置が会話するイメージ |
+| TCP 常時接続 + JSON | HSMS セッション上のメッセージ交換 | 永続コネクションでホスト↔装置が会話するイメージ |
 | `type: start` / `stop` / `reset` | リモートコマンド（例: S2F41 系） | 上位から装置へ開始・停止を指示 |
 | 周期 `type: status`（圧力・温度・State・Step） | ステータス変数・イベント報告（S1/S6 系のイメージ） | 装置状態を上位が監視する |
 | `State: Idle / Running / Stopped` | 装置／プロセス状態 | 実行中かどうかの見える化 |
