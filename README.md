@@ -1,6 +1,6 @@
-# Semiconductor Equipment Simulator
+# Process Chamber Simulator
 
-C# / .NET / WPF で作った、半導体プロセス装置の制御シミュレータです。  
+C# / .NET / WPF で作った、プロセスチャンバの制御シミュレータです。  
 疑似チャンバ（HardwareSim）と上位コントローラ画面（Controller.Wpf）を、改行区切り JSON over TCP でつなぎます。
 
 ![Demo](docs/demo.gif)
@@ -42,7 +42,7 @@ Running 中に Sim で F → 圧力スパイク → Controller が自動 Stop �
 
 | プロジェクト | 役割 |
 |--------------|------|
-| `Equipment.Shared` | メッセージ DTO と JSON ヘルパー（契約） |
+| `Equipment.Shared` | 通信メッセージの型定義と JSON 変換ヘルパー（送受信フォーマットを共通化） |
 | `Equipment.HardwareSim` | 疑似装置（コンソール TCP サーバ, port **5001**） |
 | `Equipment.Controller.Wpf` | 操作・監視・しきい値インターロック（WPF） |
 

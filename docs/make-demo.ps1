@@ -99,7 +99,7 @@ function Invoke-ButtonByName([IntPtr]$hwnd, [string]$name) {
 }
 
 Write-Host "Building..."
-dotnet build SemiconductorEquipmentSimulator.sln -v q
+dotnet build ProcessChamberSimulator.sln -v q
 Get-Process Equipment.HardwareSim, Equipment.Controller.Wpf -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 1
 
